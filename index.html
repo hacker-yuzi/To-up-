@@ -1,0 +1,213 @@
+<<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>ANDROID SYSTEM ERROR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{margin:0;padding:0}
+body{
+  background:black;
+  color:#0f0;
+  font-family:monospace;
+  user-select:none;
+  overflow:hidden;
+}
+.screen{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  flex-direction:column;
+}
+input,button{
+  padding:10px;
+  margin:5px;
+  background:black;
+  color:#0f0;
+  border:1px solid #0f0;
+}
+
+/* SCREENS */
+#lock{display:flex;color:red}
+#terminal{white-space:pre-line;padding:20px}
+#bsod{background:#0078D7;color:#fff}
+#android{background:#111;color:#fff}
+#boot{background:black}
+#factory{background:#000;color:#0f0}
+#antivirus{background:#020;color:#0f0}
+#admin{background:#111;color:#0f0}
+
+/* BOOT */
+#logo{font-size:40px;margin-bottom:10px}
+#bar{width:80%;height:10px;border:1px solid #0f0}
+#fill{height:100%;width:0;background:#0f0}
+</style>
+</head>
+
+<body onclick="full();sound();vibrate()">
+
+<audio id="beep" loop src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<!-- LOCK -->
+<div id="lock" class="screen">
+  <h2>🔒 DEVICE LOCKED</h2>
+  <button onclick="openTerminal()">UNLOCK</button>
+</div>
+
+<!-- TERMINAL -->
+<div id="terminal" class="screen"></div>
+
+<!-- BSOD -->
+<div id="bsod" class="screen">
+  <h1>:(</h1>
+  <p>Stop Code: SYSTEM_INFECTED</p>
+  <p>Collecting data <span id="per">0%</span></p>
+</div>
+
+<!-- ANDROID -->
+<div id="android" class="screen">
+  <h2>System UI has stopped</h2>
+  <input id="androidPass" placeholder="Password Android">
+  <button onclick="checkPass()">VERIFY</button>
+  <p id="msg"></p>
+</div>
+
+<!-- BOOTLOOP -->
+<div id="boot" class="screen">
+  <div id="logo">vivo</div>
+  <p id="bootText">Starting Android...</p>
+  <div id="bar"><div id="fill"></div></div>
+</div>
+
+<!-- FACTORY RESET -->
+<div id="factory" class="screen">
+  <h2>Factory Reset</h2>
+  <p>Erasing data...</p>
+</div>
+
+<!-- ANTIVIRUS -->
+<div id="antivirus" class="screen">
+  <h2>Android Security Scan</h2>
+  <p id="scan">Scanning system...</p>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin" class="screen">
+  <h2>ADMIN PANEL</h2>
+  <button onclick="alert('Ini hanya simulasi 😁')">EXIT SIMULATION</button>
+</div>
+
+<script>
+/* PROTEKSI */
+history.pushState(null,null,location.href);
+onpopstate=()=>history.pushState(null,null,location.href);
+document.oncontextmenu=e=>e.preventDefault();
+screen.orientation?.lock("portrait").catch(()=>{});
+
+/* SOUND */
+let beep=document.getElementById("beep");
+function sound(){beep.play()}
+function vibrate(){navigator.vibrate?.([200,100,200])}
+function full(){document.documentElement.requestFullscreen?.()}
+
+/* FLOW */
+lock.style.display="flex";
+
+let t=`Connecting...
+Bypassing security...
+Injecting payload...
+Done ✔
+`;
+let i=0;
+function openTerminal(){
+  lock.style.display="none";
+  terminal.style.display="flex";
+  type();
+}
+function type(){
+  if(i<t.length){
+    terminal.innerHTML+=t[i++];
+    setTimeout(type,80);
+  }else bsodShow();
+}
+function bsodShow(){
+  terminal.style.display="none";
+  bsod.style.display="flex";
+  let p=0;
+  let x=setInterval(()=>{
+    p+=10; per.innerText=p+"%";
+    if(p>=100){
+      clearInterval(x);
+      bsod.style.display="none";
+      android.style.display="flex";
+    }
+  },400);
+}
+
+/* PASSWORD + ADMIN */
+let tries=0;
+function checkPass(){
+  let v=androidPass.value;
+  if(v==="*#*#yuzi#*#*"){
+    android.style.display="none";
+    admin.style.display="flex";
+  }else if(v==="yuzi22"){
+    startBoot();
+  }else{
+    tries++;
+    msg.innerText="Wrong ("+tries+"/3)";
+    if(tries>=3) startBoot();
+  }
+}
+
+/* BOOTLOOP */
+function startBoot(){
+  android.style.display="none";
+  boot.style.display="flex";
+  setInterval(()=>{
+    fill.style.width="0%";
+    let p=0;
+    let texts=[
+      "Loading kernel",
+      "Mounting system",
+      "Optimizing apps",
+      "Starting Android"
+    ];
+    let l=setInterval(()=>{
+      p+=5;
+      fill.style.width=p+"%";
+      bootText.innerText=texts[Math.floor(Math.random()*texts.length)];
+      if(p>=100) clearInterval(l);
+    },150);
+  },2500);
+
+  setTimeout(factoryReset,8000);
+}
+
+/* FACTORY RESET + ANTIVIRUS */
+function factoryReset(){
+  boot.style.display="none";
+  factory.style.display="flex";
+  setTimeout(()=>{
+    factory.style.display="none";
+    antivirus.style.display="flex";
+    fakeScan();
+  },4000);
+}
+function fakeScan(){
+  let s=0;
+  let x=setInterval(()=>{
+    scan.innerText="Scanning... "+s+"%";
+    s+=10;
+    if(s>100){
+      clearInterval(x);
+      scan.innerText="Threat detected!";
+    }
+  },500);
+}
+</script>
+</body>
+</html>
